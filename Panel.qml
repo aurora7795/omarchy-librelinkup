@@ -51,7 +51,19 @@ Panel {
   readonly property bool urgentReading: report !== null && (report.isHigh || report.isLow
     || report.mgdl <= alerts.lowAt || report.mgdl >= alerts.highAt)
 
+  // While the reading is stale the bar label alternates between the value and
+  // the word "stale" so it can't be mistaken for a live reading.
+  property bool staleFlash: false
+  Timer {
+    interval: 2000
+    running: root.stale
+    repeat: true
+    onTriggered: root.staleFlash = !root.staleFlash
+    onRunningChanged: if (!running) root.staleFlash = false
+  }
+
   readonly property string label: {
+    if (report && stale && staleFlash) return "stale"
     if (report) return fmt(report.mgdl) + " " + arrow(report.trend) + (stale ? " ?" : "")
     return error ? "⚠ glucose" : "…"
   }
