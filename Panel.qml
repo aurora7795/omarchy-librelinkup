@@ -43,9 +43,18 @@ Panel {
     return root.mmol ? (mgdl / 18.0182).toFixed(1) : String(Math.round(mgdl))
   }
   function arrow(t) { return arrows[Math.max(1, Math.min(5, Number(t) || 3))] }
+  // QML bindings don't notice the clock moving, so keep the time in a property
+  // that is ticked. Without it a reading never goes stale while fetches fail.
+  property real nowMs: Date.now()
+  Timer {
+    interval: 5000
+    running: true
+    repeat: true
+    onTriggered: root.nowMs = Date.now()
+  }
   function ageMinutes() {
     if (!report || !report.t) return -1
-    return Math.max(0, Math.round((Date.now() / 1000 - report.t) / 60))
+    return Math.max(0, Math.round((nowMs / 1000 - report.t) / 60))
   }
   readonly property bool stale: report !== null && ageMinutes() > 15
   readonly property bool urgentReading: report !== null && (report.isHigh || report.isLow
@@ -223,6 +232,7 @@ Panel {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
+        root.nowMs = Date.now()
         try {
           var r = JSON.parse(String(text || "").trim())
           if (r.ok) {
