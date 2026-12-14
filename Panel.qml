@@ -77,6 +77,18 @@ Panel {
     return error ? "⚠ glucose" : "…"
   }
 
+  // The popup's line under the reading. A stale reading keeps its age on show,
+  // even when a fetch error would otherwise replace it, and flashes in step
+  // with the bar label.
+  readonly property string statusLine: {
+    var age = !report ? "loading…"
+      : (ageMinutes() <= 0 ? "just now" : ageMinutes() + " min ago")
+    if (stale && showMain) return age + " (stale)" + (error ? " · " + error : "")
+    return error ? error : age
+  }
+  readonly property color statusColor: (stale && showMain ? staleFlash : error !== "")
+    ? Commons.Color.urgent : dimText
+
   readonly property string helperPath: Qt.resolvedUrl("llu.py").toString().replace("file://", "")
 
   // ---- notifications ----------------------------------------------------------
@@ -408,13 +420,10 @@ Panel {
           width: parent.width - Style.space(32)
           wrapMode: Text.Wrap
           textFormat: Text.PlainText
-          color: root.error ? Commons.Color.urgent : root.dimText
+          color: root.statusColor
           font.family: root.bar.fontFamily
           font.pixelSize: Style.font.bodySmall
-          text: root.error
-            ? root.error
-            : (root.report ? (root.ageMinutes() <= 0 ? "just now" : root.ageMinutes() + " min ago")
-                + (root.stale ? " (stale)" : "") : "loading…")
+          text: root.statusLine
         }
 
         Canvas {
