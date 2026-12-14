@@ -14,7 +14,8 @@ bar, and a 12-hour graph in a popup.
 ## Features
 
 - Value and trend arrow (`5.8 →`) in the bar; turns the bar's urgent colour
-  when low or high; `?` appended when the reading is over 15 minutes old.
+  when low or high; when the reading is over 15 minutes old
+  it gets a `?` and alternates with the word `stale` every 2 seconds.
 - Popup with large reading, age, 12-hour graph with your target range shaded,
   and range / average.
 - Click the unit label in the popup to switch between mg/dL and mmol/L; the
